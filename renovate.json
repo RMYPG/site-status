@@ -1,0 +1,73 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "The hosted Renovate App proposes updates of what goes into this service's image: Go modules, the Go version, the base images, the tools in mise.toml and the workflows' actions. Nothing merges by itself. RMYPG/platform records why (docs/architecture/version-updates.md, RMYPG's Own Services).",
+  "extends": ["config:recommended", "schedule:weekly"],
+  "enabledManagers": ["dockerfile", "github-actions", "gomod", "mise"],
+  "automerge": false,
+  "platformAutomerge": false,
+  "dependencyDashboard": true,
+  "prConcurrentLimit": 5,
+  "semanticCommits": "enabled",
+  "minimumReleaseAge": "3 days",
+  "postUpdateOptions": ["gomodTidy"],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "addLabels": ["security"]
+  },
+  "osvVulnerabilityAlerts": true,
+  "packageRules": [
+    {
+      "description": "Go modules: one pull request a week for everything that is not a major version. A module with a published vulnerability gets its own, at once, from the alerts above",
+      "matchManagers": ["gomod"],
+      "matchDatasources": ["go"],
+      "groupName": "go modules"
+    },
+    {
+      "description": "Go itself moves in one pull request: the go line of go.mod, mise's toolchain and the Dockerfile's build image. A patch release of Go is nearly always a security release and no alert covers it here, so it does not wait for the weekly slot",
+      "matchDepNames": ["go", "golang"],
+      "groupName": "go",
+      "schedule": ["at any time"],
+      "separateMinorPatch": true
+    },
+    {
+      "description": "Without this the go line of go.mod stays behind the toolchain",
+      "matchManagers": ["gomod"],
+      "matchDatasources": ["golang-version"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "A new Go minor version is a decision, not a routine update",
+      "matchDepNames": ["go", "golang"],
+      "matchUpdateTypes": ["minor", "major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Base images are pinned by digest, so a rebuilt image is a reviewed change. Docker Hub and gcr.io give Renovate no release date for them, and with the 3-day wait they would never be proposed",
+      "matchManagers": ["dockerfile"],
+      "pinDigests": true,
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "The distroless base image",
+      "matchManagers": ["dockerfile"],
+      "matchDepNames": ["gcr.io/distroless/**"],
+      "groupName": "base image"
+    },
+    {
+      "description": "The tools in mise.toml: one pull request",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["!go"],
+      "groupName": "mise tools"
+    },
+    {
+      "description": "The workflows' actions and reusable workflows: one pull request",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions"
+    },
+    {
+      "description": "Majors wait for approval on the dependency dashboard, so that they do not fill the open pull requests",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}
