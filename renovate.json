@@ -23,10 +23,11 @@
       "groupName": "go modules"
     },
     {
-      "description": "Go itself moves in one pull request: the go line of go.mod, mise's toolchain and the Dockerfile's build image. A patch release of Go is nearly always a security release and no alert covers it here, so it does not wait for the weekly slot",
+      "description": "Go itself moves in one pull request: the go line of go.mod, mise's toolchain and the Dockerfile's build image. A patch release of Go is nearly always a security release and no alert covers it here, so it waits neither for the weekly slot nor the 3 days. With the wait, the build image, which has no release date, would move 3 days before the rest",
       "matchDepNames": ["go", "golang"],
       "groupName": "go",
       "schedule": ["at any time"],
+      "minimumReleaseAge": null,
       "separateMinorPatch": true
     },
     {
