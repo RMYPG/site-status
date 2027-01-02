@@ -4,7 +4,7 @@
 # "restricted" with readOnlyRootFilesystem admits it. Both bases are pinned by
 # digest; bump them in reviewed commits. Keep the Go version in step with
 # mise.toml.
-FROM golang:1.27.2-trixie@sha256:47667934874913a449b96faa7ef4777fa285d9ec29126ee80ed61c45b7cccf0e AS build
+FROM golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50 AS build
 WORKDIR /src
 
 COPY go.mod go.sum ./

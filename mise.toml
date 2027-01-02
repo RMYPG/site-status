@@ -1,6 +1,6 @@
 [tools]
 # Keep in step with the Dockerfile's build image.
-go = "1.27.2"
+go = "1.27.5"
 golangci-lint = "2.15.0"
 jactionlint = "2.3.0"
 # jactionlint checks workflow scripts with it.
